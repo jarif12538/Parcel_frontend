@@ -1,7 +1,12 @@
+'use client';
+
 import Image from "next/image";
 import Link from "next/link";
+import { authClient } from "@/lib/auth-client";
 
 export default function NavMain() {
+  const { data: session, isPending } = authClient.useSession();
+
   return (
     <nav className="navbar bg-teal-900 text-white shadow-sm" aria-label="Main navigation">
       <div className="navbar-start">
@@ -23,6 +28,7 @@ export default function NavMain() {
             className="menu menu-sm dropdown-content z-1 mt-3 w-52 rounded-box bg-white p-2 text-teal-950 shadow-lg"
           >
             <li><Link className="hover:bg-teal-50" href="/">Home</Link></li>
+            <li><Link className="hover:bg-teal-50" href="/send-parcel">Send a parcel</Link></li>
             <li><Link className="hover:bg-teal-50" href="/Track">Track</Link></li>
             <li><Link className="hover:bg-teal-50" href="/Users">Users</Link></li>
             <li><Link className="hover:bg-teal-50" href="/Contact">Contact</Link></li>
@@ -46,6 +52,7 @@ export default function NavMain() {
       <div className="navbar-center hidden lg:flex">
         <ul className="menu menu-horizontal px-1 text-white">
           <li><Link className="hover:bg-teal-800" href="/">Home</Link></li>
+          <li><Link className="hover:bg-teal-800" href="/send-parcel">Send a parcel</Link></li>
           <li><Link className="hover:bg-teal-800" href="/Track">Track</Link></li>
           <li><Link className="hover:bg-teal-800" href="/Users">Users</Link></li>
           <li><Link className="hover:bg-teal-800" href="/Contact">Contact</Link></li>
@@ -53,8 +60,11 @@ export default function NavMain() {
         </ul>
       </div>
       <div className="navbar-end">
-        <Link href="/sign_in" className="btn border-white bg-white px-3 text-sm text-teal-900 hover:bg-teal-800 hover:text-white sm:px-4 m-4">
-          Sign in
+        <Link
+          href={session ? "/send-parcel" : "/sign_in"}
+          className="btn m-4 border-white bg-white px-3 text-sm text-teal-900 hover:bg-teal-800 hover:text-white sm:px-4"
+        >
+          {isPending ? "Loading..." : session ? "Send a parcel" : "Sign in"}
         </Link>
       </div>
     </nav>

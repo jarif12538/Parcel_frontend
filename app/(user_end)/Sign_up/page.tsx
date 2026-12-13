@@ -121,6 +121,12 @@ export default function SignUp() {
               Sign In
             </Link>
           </p>
+          <p className="mt-3 text-center text-sm text-slate-500">
+            Want to deliver with Parcel Flow?{' '}
+            <Link href="/rider/signup" className="font-semibold text-teal-700 hover:underline">
+              Apply as a rider
+            </Link>
+          </p>
         </div>
 
         {/* Right Brand Panel */}

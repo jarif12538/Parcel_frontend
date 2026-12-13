@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { Eye, EyeOff, Lock, Mail } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
+const API_URL = process.env.NEXT_PUBLIC_URL || 'http://localhost:5000';
+
 export default function SignIn() {
   const router = useRouter();
   const [email, setEmail] = useState('');
@@ -18,26 +20,42 @@ export default function SignIn() {
     e.preventDefault();
     setLoading(true);
     setError('');
-    const { data,error } = await authClient.signIn.email({ email, password });
-    setLoading(false);
-    if (error)
-      return setError(error.message ?? 'An unexpected error occurred. Please try again.');
-    if (
-      data?.user &&
-      'role' in data.user &&
-      typeof data.user.role === 'string' &&
-      data.user.role.toLowerCase() === 'admin'
-    ) {
-      router.push('/admin_end');
-      return;
+    try {
+      const { data, error: signInError } = await authClient.signIn.email({ email, password });
+      if (signInError) throw new Error(signInError.message ?? 'An unexpected error occurred. Please try again.');
+
+      if (
+        data?.user &&
+        'role' in data.user &&
+        typeof data.user.role === 'string' &&
+        data.user.role.toLowerCase() === 'admin'
+      ) {
+        router.push('/admin_end');
+        return;
+      }
+
+      const riderResponse = await fetch(`${API_URL}/riders/me`, { credentials: 'include' });
+      if (riderResponse.ok) {
+        router.push('/rider');
+        return;
+      }
+      if (riderResponse.status !== 404) {
+        const result = await riderResponse.json();
+        throw new Error(result.message || 'Could not verify your account type. Please try again.');
+      }
+
+      router.push('/send-parcel');
+    } catch (requestError) {
+      setError(requestError instanceof Error ? requestError.message : 'Could not sign in. Please try again.');
+    } finally {
+      setLoading(false);
     }
-    router.push('/');
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-gradient-to-br from-teal-100/70 via-teal-50/40 to-cyan-100/60 px-4 py-10 sm:px-6">
-      <div className="grid w-full max-w-5xl overflow-hidden rounded-[2rem] bg-gradient-to-br from-teal-100/0 via-slate-100/50 to-teal-50/70 shadow-2xl shadow-cyan-950/40 md:grid-cols-[0.9fr_1.1fr]">
-        <div className="relative hidden overflow-hidden bg-gradient-to-br from-teal-400 via-teal-600 to-emerald-800 p-10 text-white md:flex md:flex-col md:justify-between lg:p-14">
+    <main className="flex min-h-screen items-center justify-center bg-linear-to-br from-teal-100/70 via-teal-50/40 to-cyan-100/60 px-4 py-10 sm:px-6">
+      <div className="grid w-full max-w-5xl overflow-hidden rounded-[2rem] bg-linear-to-br from-teal-100/0 via-slate-100/50 to-teal-50/70 shadow-2xl shadow-cyan-950/40 md:grid-cols-[0.9fr_1.1fr]">
+        <div className="relative hidden overflow-hidden bg-linear-to-br from-teal-400 via-teal-600 to-emerald-800 p-10 text-white md:flex md:flex-col md:justify-between lg:p-14">
           <div className="relative z-10">
             <p className="text-sm font-bold uppercase tracking-[0.25em] text-cyan-50">
               Parcel Flow
@@ -137,6 +155,12 @@ export default function SignIn() {
               className="font-semibold text-teal-700 hover:text-teal-800 hover:underline"
             >
               Create an account
+            </Link>
+          </p>
+          <p className="mt-3 text-center text-sm text-slate-500">
+            Rider? Use this sign-in too.{' '}
+            <Link href="/rider/signup" className="font-semibold text-teal-700 hover:underline">
+              Apply here
             </Link>
           </p>
         </div>
