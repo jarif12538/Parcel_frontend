@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { User, Mail, Lock, Eye, EyeOff } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
+const passwordPattern = /^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[@$!*?&])[A-Za-z\d@$!*?&]{8,}$/;
+
 export default function SignUp() {
   const router = useRouter();
 
@@ -19,13 +21,31 @@ export default function SignUp() {
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (!passwordPattern.test(password)) {
+      setError('Password must be at least 8 characters and include uppercase, lowercase, a number, and one of @$!*?&.');
+      return;
+    }
+
     setLoading(true);
     setError('');
-    const { error } = await authClient.signUp.email({ name, email, password });
-    setLoading(false);
-    if (error)
-      return setError(error.message ?? 'An unexpected error occurred. Please try again.');
-    router.push('/');// 
+    try {
+      const { error: signupError } = await authClient.signUp.email({
+        name: name.trim(),
+        email: email.trim(),
+        password,
+      });
+
+      if (signupError) {
+        setError(signupError.message ?? 'An unexpected error occurred. Please try again.');
+        return;
+      }
+
+      router.push('/');
+    } catch (requestError) {
+      setError(requestError instanceof Error ? requestError.message : 'Could not reach the backend. Please try again.');
+    } finally {
+      setLoading(false);
+    }
   }
   return (
     <main className="flex min-h-screen items-center justify-center bg-gradient-to-br from-teal-100/70 via-teal-50/40 to-cyan-100/60 px-4 py-10 sm:px-6">
@@ -81,7 +101,8 @@ export default function SignUp() {
               />
               <input
                 type={showPassword ? 'text' : 'password'}
-                placeholder="Password (min 6 characters)"
+                placeholder="8+ chars, upper/lowercase, number, symbol"
+                minLength={8}
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
