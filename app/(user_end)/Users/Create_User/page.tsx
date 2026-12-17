@@ -14,7 +14,7 @@ export default function CreateUserPage() {
 
         console.log(data);
 
-        const response = await fetch('http://localhost:5000/users', {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_URL || "http://localhost:5000"}/users`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'

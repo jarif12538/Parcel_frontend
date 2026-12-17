@@ -23,7 +23,7 @@ export default function SingleUserId() {
 
         try {
             setError(null);
-            const response = await fetch(`http://localhost:5000/users/${UserId}`);
+            const response = await fetch(`${process.env.NEXT_PUBLIC_URL || "http://localhost:5000"}/users/${UserId}`);
             if (!response.ok) {
                 throw new Error(`Failed to fetch user: ${response.status}`);
             }

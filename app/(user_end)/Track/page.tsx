@@ -45,7 +45,7 @@ export default function TrackId() {
     setError("");
     setParcel(null);
     try {
-      const response = await fetch(`http://localhost:5000/parcels/tracking/${encodeURIComponent(number)}`);
+      const response = await fetch(`${process.env.NEXT_PUBLIC_URL || "http://localhost:5000"}/parcels/tracking/${encodeURIComponent(number)}`);
       const result = await response.json();
       if (!response.ok) throw new Error(result.error ?? "Parcel not found");
       setParcel(result.data[0]);
@@ -60,7 +60,7 @@ export default function TrackId() {
   useEffect(() => {
     async function fetchData() {
       try {
-        const response = await fetch("http://localhost:5000/parcels");
+        const response = await fetch(`${process.env.NEXT_PUBLIC_URL || "http://localhost:5000"}/parcels`);
         const data = await response.json();
         setIDNumber(data.data);
       } catch (error) {

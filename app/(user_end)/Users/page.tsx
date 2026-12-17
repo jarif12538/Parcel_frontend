@@ -21,7 +21,7 @@ export default function Users() {
     useEffect(() => {
         async function fetchData() {
             try {
-                const response = await fetch("http://localhost:5000/users");
+                const response = await fetch(`${process.env.NEXT_PUBLIC_URL || "http://localhost:5000"}/users`);
                 if (!response.ok) {
                     throw new Error(`Failed to fetch users: ${response.status}`);
                 }

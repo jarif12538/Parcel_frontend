@@ -99,7 +99,7 @@ export default function GetPosts() {
         setParcel([]); // Clear previous parcel data before fetching new data
 
         try {
-            const response = await fetch(`http://localhost:5000/users/${parcelId}`);
+            const response = await fetch(`${process.env.NEXT_PUBLIC_URL || "http://localhost:5000"}/users/${parcelId}`);
             if (!response.ok) {
                 throw new Error("Parcel not found");
             }
@@ -164,7 +164,7 @@ export default function GetPosts() {
         setParcel([]); // Clear previous parcel data before fetching new data
 
         try {
-            const response = await fetch(`http://localhost:5000/users/${parcelId}`);
+            const response = await fetch(`${process.env.NEXT_PUBLIC_URL || "http://localhost:5000"}/users/${parcelId}`);
             if (!response.ok) {
                 throw new Error("Parcel not found");
             }

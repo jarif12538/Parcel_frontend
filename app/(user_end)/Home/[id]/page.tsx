@@ -16,7 +16,7 @@ export default async function Home({ params, }: {
     params : Promise<{ id: string }>
 }) {
     const { id } = await params;
-    const data = await fetch(`http://localhost:5000/users/${id}`).then(res => res.json());
+    const data = await fetch(`${process.env.NEXT_PUBLIC_URL || "http://localhost:5000"}/users/${id}`).then(res => res.json());
     console.log(data);
 
     return(
